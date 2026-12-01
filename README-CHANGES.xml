@@ -378,11 +378,16 @@
         </c:change>
       </c:changes>
     </c:release>
-    <c:release date="2026-12-01T10:43:42+00:00" is-open="true" ticket-system="org.lyrasis.jira" version="6.23.0">
+    <c:release date="2026-12-01T10:52:36+00:00" is-open="true" ticket-system="org.lyrasis.jira" version="6.23.0">
       <c:changes>
-        <c:change date="2026-12-01T10:43:42+00:00" summary="Hide all of the UI instead of just the toolbar.">
+        <c:change date="2026-12-01T00:00:00+00:00" summary="Hide all of the UI instead of just the toolbar.">
           <c:tickets>
             <c:ticket id="PP-5259"/>
+          </c:tickets>
+        </c:change>
+        <c:change date="2026-12-01T10:52:36+00:00" summary="Remove the TOC icon title.">
+          <c:tickets>
+            <c:ticket id="PP-5306"/>
           </c:tickets>
         </c:change>
       </c:changes>

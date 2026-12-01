@@ -193,9 +193,49 @@ function onScrollToID(id: string) {
     return;
   }
   console.log(`Scrolling to element ${element.localName} with ID ${id}`);
+  const scrollElement = document.scrollingElement;
+  if (scrollElement === null) {
+    console.warn('Document scroll element is null');
+    return;
+  }
+  // Measure the element's position in the document in the same raw-pixel
+  // coordinates the page set is computed in. getBoundingClientRect() returns
+  // the element's position relative to the viewport, so we add the viewport's
+  // own offset within the document (chosen to match how onScrollToPosition
+  // assigns scrollLeft, including the RTL sign flip).
   const rect = element.getBoundingClientRect();
-  const page = pageSet.findClosestPage(rect.left);
-  onScrollToPosition(page, false);
+
+  let factor: number;
+  if (isRTL()) {
+    factor = -1;
+  } else {
+    factor = 1;
+  }
+
+  const elementOffset = rect.left + factor * scrollElement.scrollLeft;
+
+  const documentWidth = scrollElement.scrollWidth;
+  const clientWidth = scrollElement.clientWidth;
+  let maxOffset = documentWidth - clientWidth;
+  if (maxOffset < 0) {
+    maxOffset = 0;
+  }
+
+  let normalized: number;
+  if (maxOffset <= 0) {
+    normalized = 0.0;
+  } else {
+    const quotient = elementOffset / maxOffset;
+    if (quotient < 0.0) {
+      normalized = 0.0;
+    } else if (quotient > 1.0) {
+      normalized = 1.0;
+    } else {
+      normalized = quotient;
+    }
+  }
+
+  onScrollToPosition(pageSet.findClosestPage(normalized), false);
 }
 
 /**

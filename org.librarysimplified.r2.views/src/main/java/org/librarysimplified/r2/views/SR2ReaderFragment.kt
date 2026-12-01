@@ -375,6 +375,7 @@ class SR2ReaderFragment : SR2Fragment() {
       }
     }
 
+    this.progressContainer.setBackgroundColor(background)
     this.container.setBackgroundColor(background)
     this.positionPageView.setTextColor(foreground)
     this.positionPercentView.setTextColor(foreground)
@@ -635,6 +636,7 @@ class SR2ReaderFragment : SR2Fragment() {
 
   private fun disableReadingUI() {
     this.toolbar.visibility = INVISIBLE
+    this.progressContainer.visibility = INVISIBLE
     this.centerTouch.contentDescription = this.getString(R.string.accessibilityShowUIButton)
 
     /*
@@ -676,6 +678,7 @@ class SR2ReaderFragment : SR2Fragment() {
 
   private fun enableReadingUI() {
     this.toolbar.visibility = VISIBLE
+    this.progressContainer.visibility = VISIBLE
     this.centerTouch.contentDescription = this.getString(R.string.accessibilityHideUIButton)
 
     /*

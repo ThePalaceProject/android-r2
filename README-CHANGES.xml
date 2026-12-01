@@ -378,8 +378,14 @@
         </c:change>
       </c:changes>
     </c:release>
-    <c:release date="2026-11-04T19:20:00+00:00" is-open="true" ticket-system="org.lyrasis.jira" version="6.23.0">
-      <c:changes/>
+    <c:release date="2026-12-01T10:43:42+00:00" is-open="true" ticket-system="org.lyrasis.jira" version="6.23.0">
+      <c:changes>
+        <c:change date="2026-12-01T10:43:42+00:00" summary="Hide all of the UI instead of just the toolbar.">
+          <c:tickets>
+            <c:ticket id="PP-5259"/>
+          </c:tickets>
+        </c:change>
+      </c:changes>
     </c:release>
   </c:releases>
   <c:ticket-systems>

@@ -1,7 +1,10 @@
 import { SR2Gestures } from './gestures';
 
 class MockElement {
-  constructor(public nodeName = '') {}
+  constructor(
+    public nodeName = '',
+    public src: string | null = null,
+  ) {}
 }
 (globalThis as unknown as Record<string, unknown>)['Element'] = MockElement;
 
@@ -36,6 +39,7 @@ function makeParams() {
   const onTapRight = jest.fn();
   const onSwipeLeft = jest.fn();
   const onSwipeRight = jest.fn();
+  const onImageTap = jest.fn();
 
   const gestures = SR2Gestures.create({
     window: {} as Window,
@@ -43,9 +47,17 @@ function makeParams() {
     onTapRight,
     onSwipeLeft,
     onSwipeRight,
+    onImageTap,
   });
 
-  return { gestures, onTapLeft, onTapRight, onSwipeLeft, onSwipeRight };
+  return {
+    gestures,
+    onTapLeft,
+    onTapRight,
+    onSwipeLeft,
+    onSwipeRight,
+    onImageTap,
+  };
 }
 
 test('tap on left third triggers onTapLeft', () => {
@@ -330,6 +342,177 @@ test('mouse click with slight movement (within tap tolerance) still triggers tap
 
   // End position (105/1000 = 0.105) is in left tap zone
   expect(onTapLeft).toHaveBeenCalledTimes(1);
+  expect(onSwipeLeft).not.toHaveBeenCalled();
+  expect(onSwipeRight).not.toHaveBeenCalled();
+});
+
+test('tap on an <img> with a source triggers onImageTap', () => {
+  setupMockWindow();
+  const {
+    gestures,
+    onTapLeft,
+    onTapRight,
+    onSwipeLeft,
+    onSwipeRight,
+    onImageTap,
+  } = makeParams();
+
+  const image = new MockElement(
+    'IMG',
+    'https://org.librarysimplified.r2/publication/EPUB/images/flower.svg',
+  );
+  const event = {
+    target: image,
+    touches: [{ screenX: 100, screenY: 500 }],
+    changedTouches: [{ screenX: 100, screenY: 500 }],
+    stopPropagation: () => {
+      // Nothing required.
+    },
+    preventDefault: () => {
+      // Nothing required.
+    },
+  } as unknown as TouchEvent;
+
+  gestures.onTouchStart(event);
+  gestures.onTouchEnd(makeTouchEvent(100, 500));
+
+  expect(onImageTap).toHaveBeenCalledTimes(1);
+  expect(onImageTap).toHaveBeenCalledWith(
+    'https://org.librarysimplified.r2/publication/EPUB/images/flower.svg',
+  );
+  expect(onTapLeft).not.toHaveBeenCalled();
+  expect(onTapRight).not.toHaveBeenCalled();
+  expect(onSwipeLeft).not.toHaveBeenCalled();
+  expect(onSwipeRight).not.toHaveBeenCalled();
+});
+
+test('tap on an <svg> does not trigger page turn or onImageTap', () => {
+  setupMockWindow();
+  const {
+    gestures,
+    onTapLeft,
+    onTapRight,
+    onSwipeLeft,
+    onSwipeRight,
+    onImageTap,
+  } = makeParams();
+
+  const image = new MockElement('SVG');
+  const event = {
+    target: image,
+    touches: [{ screenX: 100, screenY: 500 }],
+    changedTouches: [{ screenX: 100, screenY: 500 }],
+    stopPropagation: () => {
+      // Nothing required.
+    },
+    preventDefault: () => {
+      // Nothing required.
+    },
+  } as unknown as TouchEvent;
+
+  gestures.onTouchStart(event);
+  gestures.onTouchEnd(makeTouchEvent(100, 500));
+
+  expect(onImageTap).not.toHaveBeenCalled();
+  expect(onTapLeft).not.toHaveBeenCalled();
+  expect(onTapRight).not.toHaveBeenCalled();
+  expect(onSwipeLeft).not.toHaveBeenCalled();
+  expect(onSwipeRight).not.toHaveBeenCalled();
+});
+
+test('swipe on an <img> still triggers a swipe', () => {
+  setupMockWindow();
+  const {
+    gestures,
+    onTapLeft,
+    onTapRight,
+    onSwipeLeft,
+    onSwipeRight,
+    onImageTap,
+  } = makeParams();
+
+  const image = new MockElement(
+    'IMG',
+    'https://org.librarysimplified.r2/publication/EPUB/images/flower.svg',
+  );
+  const event = {
+    target: image,
+    touches: [{ screenX: 100, screenY: 500 }],
+    changedTouches: [{ screenX: 100, screenY: 500 }],
+    stopPropagation: () => {
+      // Nothing required.
+    },
+    preventDefault: () => {
+      // Nothing required.
+    },
+  } as unknown as TouchEvent;
+
+  gestures.onTouchStart(event);
+  gestures.onTouchEnd(makeTouchEvent(900, 500));
+
+  expect(onSwipeRight).toHaveBeenCalledTimes(1);
+  expect(onSwipeLeft).not.toHaveBeenCalled();
+  expect(onImageTap).not.toHaveBeenCalled();
+  expect(onTapLeft).not.toHaveBeenCalled();
+  expect(onTapRight).not.toHaveBeenCalled();
+});
+
+test('mouse click on an <img> triggers onImageTap', () => {
+  setupMockWindow();
+  const {
+    gestures,
+    onTapLeft,
+    onTapRight,
+    onSwipeLeft,
+    onSwipeRight,
+    onImageTap,
+  } = makeParams();
+
+  const image = new MockElement(
+    'IMG',
+    'https://org.librarysimplified.r2/publication/EPUB/images/flower.svg',
+  );
+
+  gestures.onMouseDown(
+    makeMouseEvent(100, 500, { target: image as unknown as Element }),
+  );
+  gestures.onMouseUp(
+    makeMouseEvent(100, 500, { target: image as unknown as Element }),
+  );
+
+  expect(onImageTap).toHaveBeenCalledTimes(1);
+  expect(onImageTap).toHaveBeenCalledWith(
+    'https://org.librarysimplified.r2/publication/EPUB/images/flower.svg',
+  );
+  expect(onTapLeft).not.toHaveBeenCalled();
+  expect(onTapRight).not.toHaveBeenCalled();
+  expect(onSwipeLeft).not.toHaveBeenCalled();
+  expect(onSwipeRight).not.toHaveBeenCalled();
+});
+
+test('mouse click on an <svg> does not trigger page turn or onImageTap', () => {
+  setupMockWindow();
+  const {
+    gestures,
+    onTapLeft,
+    onTapRight,
+    onSwipeLeft,
+    onSwipeRight,
+    onImageTap,
+  } = makeParams();
+
+  const image = new MockElement('SVG');
+
+  gestures.onMouseDown(
+    makeMouseEvent(500, 500, { target: image as unknown as Element }),
+  );
+  gestures.onMouseUp(
+    makeMouseEvent(500, 500, { target: image as unknown as Element }),
+  );
+
+  expect(onImageTap).not.toHaveBeenCalled();
+  expect(onTapLeft).not.toHaveBeenCalled();
+  expect(onTapRight).not.toHaveBeenCalled();
   expect(onSwipeLeft).not.toHaveBeenCalled();
   expect(onSwipeRight).not.toHaveBeenCalled();
 });

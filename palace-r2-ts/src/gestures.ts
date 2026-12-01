@@ -36,6 +36,7 @@ export interface SR2GestureParametersType {
   onTapRight: () => void;
   onSwipeLeft: () => void;
   onSwipeRight: () => void;
+  onImageTap: (imageSrc: string) => void;
 }
 
 export class SR2Gestures implements SR2GesturesType {
@@ -49,6 +50,8 @@ export class SR2Gestures implements SR2GesturesType {
   private readonly onTapRight: () => void;
   private readonly onSwipeLeft: () => void;
   private readonly onSwipeRight: () => void;
+  private readonly onImageTap: (imageSrc: string) => void;
+  private imageTarget: Element | null = null;
 
   private constructor(
     availWidth: number,
@@ -61,16 +64,22 @@ export class SR2Gestures implements SR2GesturesType {
     this.onTapRight = requireDefined(parameters.onTapRight, 'OnTapRight');
     this.onSwipeLeft = requireDefined(parameters.onSwipeLeft, 'OnSwipeLeft');
     this.onSwipeRight = requireDefined(parameters.onSwipeRight, 'OnSwipeRight');
+    this.onImageTap = requireDefined(parameters.onImageTap, 'OnImageTap');
   }
 
   onTouchStart(event: TouchEvent): void {
     this.timeStart = Date.now();
+    this.imageTarget = null;
 
     const target: EventTarget | null = event.target;
     if (target instanceof Element) {
-      if (target.nodeName.toUpperCase() === 'A') {
+      const tagName = target.nodeName.toUpperCase();
+      if (tagName === 'A') {
         this.singleTouch = false;
         return;
+      }
+      if (tagName === 'IMG' || tagName === 'SVG') {
+        this.imageTarget = target;
       }
     }
 
@@ -82,6 +91,14 @@ export class SR2Gestures implements SR2GesturesType {
 
     this.startX = touch.screenX % this.availWidth;
     this.startY = touch.screenY % this.availHeight;
+  }
+
+  private imageSrc(element: Element): string | null {
+    const src = (element as { src?: unknown }).src;
+    if (typeof src === 'string' && src.length > 0) {
+      return src;
+    }
+    return null;
   }
 
   onTouchEnd(event: TouchEvent): void {
@@ -108,24 +125,42 @@ export class SR2Gestures implements SR2GesturesType {
     const swipeFarEnough = relativeDistanceX > 0.25;
     const swipeFastEnough = timeDelta < 250;
     if (swipeFastEnough && swipeFarEnough) {
+      this.imageTarget = null;
       this.onSwipe(event);
       return;
     }
 
     const tapAreaSize = 0.01;
     if (touchDistance < tapAreaSize) {
+      if (this.imageTarget !== null) {
+        const src = this.imageSrc(this.imageTarget);
+        this.imageTarget = null;
+        if (src !== null) {
+          this.onImageTap(src);
+        }
+        event.stopPropagation();
+        event.preventDefault();
+        return;
+      }
       this.onPageMovementTap(event, touch);
       return;
     }
+
+    this.imageTarget = null;
   }
 
   onMouseDown(event: MouseEvent): void {
     this.timeStart = Date.now();
+    this.imageTarget = null;
 
     const target: EventTarget | null = event.target;
     if (target instanceof Element) {
-      if (target.nodeName.toUpperCase() === 'A') {
+      const tagName = target.nodeName.toUpperCase();
+      if (tagName === 'A') {
         return;
+      }
+      if (tagName === 'IMG' || tagName === 'SVG') {
+        this.imageTarget = target;
       }
     }
 
@@ -144,8 +179,21 @@ export class SR2Gestures implements SR2GesturesType {
 
     const tapAreaSize = 0.01;
     if (mouseDistance < tapAreaSize) {
+      if (this.imageTarget !== null) {
+        const src = this.imageSrc(this.imageTarget);
+        this.imageTarget = null;
+        if (src !== null) {
+          this.onImageTap(src);
+        }
+        event.stopPropagation();
+        event.preventDefault();
+        return;
+      }
       this.onMousePageMovementTap(event);
+      return;
     }
+
+    this.imageTarget = null;
     // If the mouse moved (drag), do nothing — let the WebView handle
     // text selection, copy/paste, etc. normally.
   }

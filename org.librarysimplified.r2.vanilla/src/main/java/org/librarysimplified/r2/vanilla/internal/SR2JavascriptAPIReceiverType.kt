@@ -31,6 +31,9 @@ internal interface SR2JavascriptAPIReceiverType {
   fun onGetViewportWidth(): Double
 
   @android.webkit.JavascriptInterface
+  fun onImageTapped(imageUrl: String?)
+
+  @android.webkit.JavascriptInterface
   fun onLogError(
     message: String?,
     file: String?,

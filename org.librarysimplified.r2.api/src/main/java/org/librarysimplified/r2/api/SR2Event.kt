@@ -106,6 +106,14 @@ sealed class SR2Event {
   ) : SR2Event()
 
   /**
+   * The user tapped an image in the reader. The image URL is the absolute URL of the image resource.
+   */
+
+  data class SR2ImageTapped(
+    val imageUrl: String,
+  ) : SR2Event()
+
+  /**
    * The reader theme was changed.
    */
 

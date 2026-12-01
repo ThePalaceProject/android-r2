@@ -56,6 +56,8 @@ import org.librarysimplified.r2.views.internal.SR2BrightnessService
 import org.librarysimplified.r2.views.internal.SR2ColorFilters
 import org.librarysimplified.r2.views.internal.SR2LimitedWebView
 import org.librarysimplified.r2.views.internal.SR2Ripples
+import androidx.activity.OnBackPressedCallback
+import org.librarysimplified.r2.views.internal.SR2ImageViewerDialog
 import org.librarysimplified.r2.views.internal.SR2SettingsDialog
 import org.slf4j.LoggerFactory
 
@@ -93,6 +95,8 @@ class SR2ReaderFragment : SR2Fragment() {
   private lateinit var toolbarButtonIcons: List<ImageView>
   private lateinit var toolbarButtons: List<View>
   private lateinit var webView: SR2LimitedWebView
+  private var imageViewer: SR2ImageViewerDialog? = null
+  private var imageViewerBackCallback: OnBackPressedCallback? = null
 
   override fun onCreateView(
     inflater: LayoutInflater,
@@ -411,6 +415,17 @@ class SR2ReaderFragment : SR2Fragment() {
     this.logger.debug("onStart")
     super.onStart()
 
+    this.imageViewerBackCallback =
+      object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+          this@SR2ReaderFragment.imageViewer?.dismiss()
+        }
+      }
+    this.requireActivity().onBackPressedDispatcher.addCallback(
+      this,
+      this.imageViewerBackCallback!!,
+    )
+
     this.eventSubscriptions = CompositeDisposable()
     this.eventSubscriptions.add(SR2ReaderModel.viewEvents.subscribe(this::onViewEvent))
     this.eventSubscriptions.add(SR2ReaderModel.controllerEvents.subscribe(this::onControllerEvent))
@@ -472,6 +487,10 @@ class SR2ReaderFragment : SR2Fragment() {
 
   override fun onStop() {
     this.logger.debug("onStop")
+
+    this.imageViewerBackCallback?.isEnabled = false
+    this.imageViewer?.dismiss()
+    this.imageViewer = null
 
     try {
       this.eventSubscriptions.dispose()
@@ -548,6 +567,28 @@ class SR2ReaderFragment : SR2Fragment() {
     }
   }
 
+  private fun openImageViewer(imageUrl: String) {
+    this.logger.debug("openImageViewer: {}", imageUrl)
+
+    if (this.imageViewer?.isOpen == true) {
+      this.imageViewer?.dismiss()
+    }
+
+    val viewer =
+      SR2ImageViewerDialog.create(
+        this.requireActivity(),
+        imageUrl,
+        this.container,
+        {
+          this.imageViewer = null
+          this.imageViewerBackCallback?.isEnabled = false
+        },
+      )
+
+    this.imageViewer = viewer
+    this.imageViewerBackCallback?.isEnabled = true
+  }
+
   private fun onControllerEvent(event: SR2Event) {
     SR2UIThread.checkIsUIThread()
 
@@ -562,6 +603,10 @@ class SR2ReaderFragment : SR2Fragment() {
 
       is SR2ThemeChanged -> {
         this.configureForTheme(event.theme)
+      }
+
+      is SR2Event.SR2ImageTapped -> {
+        this.openImageViewer(event.imageUrl)
       }
 
       is SR2ChapterNonexistent -> {

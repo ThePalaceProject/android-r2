@@ -29,6 +29,7 @@ import org.librarysimplified.r2.api.SR2Event.SR2CommandEvent.SR2CommandExecution
 import org.librarysimplified.r2.api.SR2Event.SR2CommandEvent.SR2CommandSearchResults
 import org.librarysimplified.r2.api.SR2Event.SR2Error
 import org.librarysimplified.r2.api.SR2Event.SR2ExternalLinkSelected
+import org.librarysimplified.r2.api.SR2Event.SR2ImageTapped
 import org.librarysimplified.r2.api.SR2Event.SR2OnCenterTapped
 import org.librarysimplified.r2.api.SR2Event.SR2PageSetRecalculating
 import org.librarysimplified.r2.api.SR2Event.SR2PageSetRecalculationFinished
@@ -220,6 +221,7 @@ class SR2SearchFragment : SR2Fragment() {
       is SR2Error.SR2ChapterNonexistent,
       is SR2Error.SR2WebViewInaccessible,
       is SR2ExternalLinkSelected,
+      is SR2ImageTapped,
       is SR2OnCenterTapped,
       is SR2PageSetRecalculating,
       is SR2PageSetRecalculationFinished,

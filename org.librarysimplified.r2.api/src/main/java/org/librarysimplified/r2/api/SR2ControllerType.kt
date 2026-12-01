@@ -45,6 +45,16 @@ interface SR2ControllerType :
   fun viewConnect(webView: WebView)
 
   /**
+   * Connect a [WebView] to the controller in a standalone image-viewer mode.
+   *
+   * The web view is configured to load a single image with pinch-to-zoom support, and no
+   * pagination or JS machinery. It is intended for showing an enlarged view of an image
+   * referenced by the book.
+   */
+
+  fun viewerConnect(webView: WebView)
+
+  /**
    * Disconnect any [WebView] currently connected to the controller.
    *
    * This method is primarily used when an Android `Fragment` hosting a set of views is destroyed

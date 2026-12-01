@@ -2,8 +2,10 @@ package org.librarysimplified.r2.vanilla.internal
 
 import android.app.Application
 import android.content.res.Resources
+import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
+import android.webkit.WebViewClient
 import io.reactivex.Observable
 import io.reactivex.disposables.CompositeDisposable
 import io.reactivex.subjects.PublishSubject
@@ -1039,6 +1041,15 @@ internal class SR2Controller private constructor(
     }
 
     @android.webkit.JavascriptInterface
+    override fun onImageTapped(imageUrl: String?) {
+      if (imageUrl.isNullOrBlank()) {
+        return
+      }
+      this@SR2Controller.logger.debug("{} onImageTapped: {}", this@SR2Controller.name(), imageUrl)
+      this@SR2Controller.publishEvent(SR2Event.SR2ImageTapped(imageUrl))
+    }
+
+    @android.webkit.JavascriptInterface
     override fun onLogError(
       message: String?,
       file: String?,
@@ -1203,6 +1214,80 @@ internal class SR2Controller private constructor(
     }
 
     this.submitCommand(SR2Command.Refresh)
+  }
+
+  override fun viewerConnect(webView: WebView) {
+    this.logger.debug("{} viewerConnect", this.name())
+
+    webView.settings.javaScriptEnabled = false
+    with(webView.settings) {
+      setSupportZoom(true)
+      setBuiltInZoomControls(false)
+      setDisplayZoomControls(false)
+    }
+
+    webView.webViewClient =
+      object : WebViewClient() {
+        override fun shouldInterceptRequest(
+          view: WebView?,
+          request: WebResourceRequest?,
+        ): WebResourceResponse? {
+          try {
+            if (request != null) {
+              val url = request.url?.toString() ?: ""
+
+              this@SR2Controller.logger.debug("{} viewerConnect shouldInterceptRequest: {}", this@SR2Controller.name(), url)
+
+              if (url.startsWith(PREFIX_ASSETS)) {
+                return this@SR2Controller.openAsset(url.removePrefix(PREFIX_ASSETS))
+              }
+
+              if (url.startsWith(PREFIX_PUBLICATION)) {
+                return this@SR2Controller.openPublicationResource(url.removePrefix(PREFIX_PUBLICATION))
+              }
+
+              if (url.endsWith("favicon.ico")) {
+                return WebResourceResponse(
+                  "image/vnd.microsoft.icon",
+                  null,
+                  404,
+                  "not found",
+                  mapOf(),
+                  ByteArrayInputStream(ByteArray(0)),
+                )
+              }
+            }
+
+            return super.shouldInterceptRequest(view, request)
+          } catch (e: Throwable) {
+            this@SR2Controller.logger.debug("{} viewerConnect shouldInterceptRequest: ", this@SR2Controller.name(), e)
+            return super.shouldInterceptRequest(view, request)
+          }
+        }
+
+        override fun onPageFinished(
+          view: WebView,
+          url: String,
+        ) {
+          this@SR2Controller.logger.debug("{} viewerConnect onPageFinished: {}", this@SR2Controller.name(), url)
+          super.onPageFinished(view, url)
+        }
+
+        override fun onReceivedError(
+          view: WebView,
+          request: WebResourceRequest,
+          error: android.webkit.WebResourceError,
+        ) {
+          this@SR2Controller.logger.error(
+            "{} viewerConnect onReceivedError: {} {} {}",
+            this@SR2Controller.name(),
+            request.url,
+            error.errorCode,
+            error.description,
+          )
+          super.onReceivedError(view, request, error)
+        }
+      }
   }
 
   override fun viewDisconnect() {

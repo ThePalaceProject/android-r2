@@ -24,6 +24,7 @@ import org.librarysimplified.r2.api.SR2Event.SR2CommandEvent.SR2CommandSearchRes
 import org.librarysimplified.r2.api.SR2Event.SR2Error.SR2ChapterNonexistent
 import org.librarysimplified.r2.api.SR2Event.SR2Error.SR2WebViewInaccessible
 import org.librarysimplified.r2.api.SR2Event.SR2ExternalLinkSelected
+import org.librarysimplified.r2.api.SR2Event.SR2ImageTapped
 import org.librarysimplified.r2.api.SR2Event.SR2OnCenterTapped
 import org.librarysimplified.r2.api.SR2Event.SR2PageSetRecalculating
 import org.librarysimplified.r2.api.SR2Event.SR2PageSetRecalculationFinished
@@ -311,6 +312,7 @@ class DemoActivity : AppCompatActivity(R.layout.demo_activity_host) {
       is SR2CommandExecutionSucceeded,
       is SR2CommandSearchResults,
       is SR2ExternalLinkSelected,
+      is SR2ImageTapped,
       is SR2OnCenterTapped,
       is SR2PageSetRecalculating,
       is SR2PageSetRecalculationFinished,

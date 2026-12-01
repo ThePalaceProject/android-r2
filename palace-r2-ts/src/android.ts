@@ -53,6 +53,12 @@ export interface SR2AndroidType {
   ): void;
 
   /**
+   * An image was tapped. The application may use this to show an enlarged view.
+   */
+
+  onImageTapped(imageUrl: string): void;
+
+  /**
    * An error occurred.
    */
 

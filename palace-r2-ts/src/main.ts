@@ -132,6 +132,9 @@ const gestures = SR2Gestures.create({
   onTapRight: () => {
     onWantPageNext();
   },
+  onImageTap: (imageSrc) => {
+    Android.onImageTapped(imageSrc);
+  },
 });
 
 let onViewportWidthChangedExecuting = false;

@@ -82,7 +82,6 @@ class SR2ReaderFragment : SR2Fragment() {
   private lateinit var loadingView: ProgressBar
   private lateinit var positionPageView: TextView
   private lateinit var positionPercentView: TextView
-  private lateinit var positionTitleView: TextView
   private lateinit var progressContainer: ViewGroup
   private lateinit var progressViewContainer: ViewGroup
   private lateinit var progressViewBorder: View
@@ -118,8 +117,6 @@ class SR2ReaderFragment : SR2Fragment() {
       view.findViewById(R.id.reader2_progress_bar_fill)
     this.positionPageView =
       view.findViewById(R.id.reader2_position_page)
-    this.positionTitleView =
-      view.findViewById(R.id.reader2_position_title)
     this.positionPercentView =
       view.findViewById(R.id.reader2_position_percent)
     this.loadingView =
@@ -379,7 +376,6 @@ class SR2ReaderFragment : SR2Fragment() {
     this.container.setBackgroundColor(background)
     this.positionPageView.setTextColor(foreground)
     this.positionPercentView.setTextColor(foreground)
-    this.positionTitleView.setTextColor(foreground)
     this.titleText.setTextColor(foreground)
     this.toolbar.setBackgroundColor(background)
     this.setProgressColors(foreground)
@@ -511,11 +507,7 @@ class SR2ReaderFragment : SR2Fragment() {
     val currentPages =
       event.estimatedBookPageTotal ?: event.pageCount ?: 1
 
-    if (event.chapterTitle == null) {
-      this.positionTitleView.visibility = View.GONE
-    } else {
-      this.positionTitleView.text = event.chapterTitle
-      this.positionTitleView.visibility = VISIBLE
+    if (event.chapterTitle != null) {
       this.titleTouchIcon.visibility = VISIBLE
     }
 
@@ -747,7 +739,6 @@ class SR2ReaderFragment : SR2Fragment() {
         this.progressViewBorder,
         this.progressViewFill,
         this.positionPageView,
-        this.positionTitleView,
         this.positionPercentView,
         this.buttonBack,
         this.buttonBackIcon,
@@ -785,7 +776,6 @@ class SR2ReaderFragment : SR2Fragment() {
         this.progressViewBorder,
         this.progressViewFill,
         this.positionPageView,
-        this.positionTitleView,
         this.positionPercentView,
         this.buttonBack,
         this.buttonBackIcon,

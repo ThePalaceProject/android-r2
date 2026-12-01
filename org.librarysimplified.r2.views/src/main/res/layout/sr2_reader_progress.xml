@@ -75,20 +75,6 @@
                 android:visibility="invisible"
                 tools:visibility="visible" />
 
-            <TextView
-                android:id="@+id/reader2_position_title"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:layout_marginStart="8dp"
-                android:clickable="false"
-                android:ellipsize="end"
-                android:focusable="false"
-                android:gravity="center"
-                android:singleLine="true"
-                android:textAppearance="@style/TextAppearance.AppCompat.Body1"
-                android:textStyle="bold"
-                tools:text="Contents" />
-
         </LinearLayout>
 
         <TextView

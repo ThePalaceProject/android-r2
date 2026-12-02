@@ -516,3 +516,80 @@ test('mouse click on an <svg> does not trigger page turn or onImageTap', () => {
   expect(onSwipeLeft).not.toHaveBeenCalled();
   expect(onSwipeRight).not.toHaveBeenCalled();
 });
+
+test('tap on an <img> with image taps disabled triggers page turn', () => {
+  setupMockWindow();
+  const onTapLeft = jest.fn();
+  const onTapRight = jest.fn();
+  const onSwipeLeft = jest.fn();
+  const onSwipeRight = jest.fn();
+
+  const gestures = SR2Gestures.create({
+    window: {} as Window,
+    onTapLeft,
+    onTapRight,
+    onSwipeLeft,
+    onSwipeRight,
+  });
+
+  const image = new MockElement(
+    'IMG',
+    'https://org.librarysimplified.r2/publication/EPUB/images/flower.svg',
+  );
+  const event = {
+    target: image,
+    touches: [{ screenX: 900, screenY: 500 }],
+    changedTouches: [{ screenX: 900, screenY: 500 }],
+    stopPropagation: () => {
+      // Nothing required.
+    },
+    preventDefault: () => {
+      // Nothing required.
+    },
+  } as unknown as TouchEvent;
+
+  gestures.onTouchStart(event);
+  gestures.onTouchEnd(makeTouchEvent(900, 500));
+
+  expect(onTapRight).toHaveBeenCalledTimes(1);
+  expect(onTapLeft).not.toHaveBeenCalled();
+  expect(onSwipeLeft).not.toHaveBeenCalled();
+  expect(onSwipeRight).not.toHaveBeenCalled();
+});
+
+test('tap on an <svg> with image taps disabled triggers page turn', () => {
+  setupMockWindow();
+  const onTapLeft = jest.fn();
+  const onTapRight = jest.fn();
+  const onSwipeLeft = jest.fn();
+  const onSwipeRight = jest.fn();
+
+  const gestures = SR2Gestures.create({
+    window: {} as Window,
+    onTapLeft,
+    onTapRight,
+    onSwipeLeft,
+    onSwipeRight,
+  });
+
+  const image = new MockElement('SVG');
+  const event = {
+    target: image,
+    touches: [{ screenX: 100, screenY: 500 }],
+    changedTouches: [{ screenX: 100, screenY: 500 }],
+    stopPropagation: () => {
+      // Nothing required.
+    },
+    preventDefault: () => {
+      // Nothing required.
+    },
+  } as unknown as TouchEvent;
+
+  gestures.onTouchStart(event);
+  gestures.onTouchEnd(makeTouchEvent(100, 500));
+
+  expect(onTapLeft).toHaveBeenCalledTimes(1);
+  expect(onTapRight).not.toHaveBeenCalled();
+  expect(onSwipeLeft).not.toHaveBeenCalled();
+  expect(onSwipeRight).not.toHaveBeenCalled();
+});

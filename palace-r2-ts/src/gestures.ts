@@ -36,7 +36,7 @@ export interface SR2GestureParametersType {
   onTapRight: () => void;
   onSwipeLeft: () => void;
   onSwipeRight: () => void;
-  onImageTap: (imageSrc: string) => void;
+  onImageTap?: (imageSrc: string) => void;
 }
 
 export class SR2Gestures implements SR2GesturesType {
@@ -50,7 +50,7 @@ export class SR2Gestures implements SR2GesturesType {
   private readonly onTapRight: () => void;
   private readonly onSwipeLeft: () => void;
   private readonly onSwipeRight: () => void;
-  private readonly onImageTap: (imageSrc: string) => void;
+  private readonly onImageTap: ((imageSrc: string) => void) | undefined;
   private imageTarget: Element | null = null;
 
   private constructor(
@@ -64,7 +64,7 @@ export class SR2Gestures implements SR2GesturesType {
     this.onTapRight = requireDefined(parameters.onTapRight, 'OnTapRight');
     this.onSwipeLeft = requireDefined(parameters.onSwipeLeft, 'OnSwipeLeft');
     this.onSwipeRight = requireDefined(parameters.onSwipeRight, 'OnSwipeRight');
-    this.onImageTap = requireDefined(parameters.onImageTap, 'OnImageTap');
+    this.onImageTap = parameters.onImageTap;
   }
 
   onTouchStart(event: TouchEvent): void {
@@ -78,7 +78,10 @@ export class SR2Gestures implements SR2GesturesType {
         this.singleTouch = false;
         return;
       }
-      if (tagName === 'IMG' || tagName === 'SVG') {
+      if (
+        this.onImageTap !== undefined &&
+        (tagName === 'IMG' || tagName === 'SVG')
+      ) {
         this.imageTarget = target;
       }
     }
@@ -135,7 +138,7 @@ export class SR2Gestures implements SR2GesturesType {
       if (this.imageTarget !== null) {
         const src = this.imageSrc(this.imageTarget);
         this.imageTarget = null;
-        if (src !== null) {
+        if (src !== null && this.onImageTap !== undefined) {
           this.onImageTap(src);
         }
         event.stopPropagation();
@@ -159,7 +162,10 @@ export class SR2Gestures implements SR2GesturesType {
       if (tagName === 'A') {
         return;
       }
-      if (tagName === 'IMG' || tagName === 'SVG') {
+      if (
+        this.onImageTap !== undefined &&
+        (tagName === 'IMG' || tagName === 'SVG')
+      ) {
         this.imageTarget = target;
       }
     }
@@ -182,7 +188,7 @@ export class SR2Gestures implements SR2GesturesType {
       if (this.imageTarget !== null) {
         const src = this.imageSrc(this.imageTarget);
         this.imageTarget = null;
-        if (src !== null) {
+        if (src !== null && this.onImageTap !== undefined) {
           this.onImageTap(src);
         }
         event.stopPropagation();

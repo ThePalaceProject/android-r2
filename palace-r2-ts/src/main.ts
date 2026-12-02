@@ -2,6 +2,7 @@ console.log('SR2 initializing.');
 
 import { SR2APIType } from './api';
 import { SR2Gestures } from './gestures';
+import { SR2EPUBLayout } from './layout';
 import { mathMakeAccessible } from './math';
 import { requireDefined } from './notnull';
 import { SR2Page, SR2PageSet } from './pageset';
@@ -132,9 +133,18 @@ const gestures = SR2Gestures.create({
   onTapRight: () => {
     onWantPageNext();
   },
-  onImageTap: (imageSrc) => {
-    Android.onImageTapped(imageSrc);
-  },
+  /*
+   * The image viewer is only meaningful for reflowable content; the fixed-layout
+   * reader handles page turning itself and already supports pinch-to-zoom. Do not
+   * emit image-tap events for fixed layouts.
+   */
+  ...(epubLayout === SR2EPUBLayout.SR2_REFLOWABLE
+    ? {
+        onImageTap: (imageSrc: string) => {
+          Android.onImageTapped(imageSrc);
+        },
+      }
+    : {}),
 });
 
 let onViewportWidthChangedExecuting = false;

@@ -8,7 +8,7 @@ import org.librarysimplified.r2.views.R
 import org.librarysimplified.r2.views.SR2ReaderModel
 
 /**
- * A nearly-fullscreen overlay containing a zoom-capable view of a single image.
+ * A fullscreen overlay containing a zoom-capable view of a single image.
  *
  * The reader's paginated WebView is not modified; the image is shown in a fresh WebView configured
  * by the controller in viewer mode.
@@ -55,7 +55,13 @@ img { display: block; width: 100%; height: 100%; object-fit: contain; }
     ): SR2ImageViewerDialog {
       val view =
         LayoutInflater.from(context).inflate(R.layout.sr2_image_viewer, host, false)
-      view.layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+      val marginLayoutParams =
+        androidx.constraintlayout.widget.ConstraintLayout.LayoutParams(
+          ViewGroup.LayoutParams.MATCH_PARENT,
+          ViewGroup.LayoutParams.MATCH_PARENT,
+        )
+      marginLayoutParams.bottomMargin = -host.paddingBottom
+      view.layoutParams = marginLayoutParams
       host.addView(view)
 
       val viewer = SR2ImageViewerDialog(host, view, onDismiss)

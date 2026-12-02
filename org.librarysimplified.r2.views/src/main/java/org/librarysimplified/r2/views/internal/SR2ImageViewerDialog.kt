@@ -29,7 +29,7 @@ internal class SR2ImageViewerDialog private constructor(
 <html>
 <head>
 <meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0, user-scalable=yes"/>
 <style>
 html, body { height: 100%; margin: 0; padding: 0; background: #fff; overflow: hidden; }
 img { display: block; width: 100%; height: 100%; object-fit: contain; }

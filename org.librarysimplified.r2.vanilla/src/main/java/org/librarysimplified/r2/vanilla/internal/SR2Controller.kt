@@ -1222,7 +1222,7 @@ internal class SR2Controller private constructor(
     webView.settings.javaScriptEnabled = false
     with(webView.settings) {
       setSupportZoom(true)
-      setBuiltInZoomControls(false)
+      setBuiltInZoomControls(true)
       setDisplayZoomControls(false)
     }
 
